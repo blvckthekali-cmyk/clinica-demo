@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Valores de arranque (se sobreescriben en runtime con la paleta derivada
+       de ?color=). Evitan un parpadeo antes de que monte React. */
+    --c-primary: 31 111 92;
+    --c-primary-dark: 25 89 74;
+    --c-primary-soft: 226 237 233;
+    --c-primary-tint: 240 246 244;
+    --c-on-primary: 255 255 255;
+    --c-ink: 37 41 43;
+    --c-muted: 107 114 128;
+    --c-accent: 192 161 94;
+    --c-line: 231 233 234;
+
+    --header-h: 68px;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv01';
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  /* Compensa el header sticky al saltar a un ancla */
+  section[id] {
+    scroll-margin-top: calc(var(--header-h) + 12px);
+  }
+
+  ::selection {
+    background: rgb(var(--c-primary) / 0.16);
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold
+      transition-all duration-200 focus-visible:outline-none focus-visible:ring-2
+      focus-visible:ring-primary/40 focus-visible:ring-offset-2;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-on-primary px-6 py-3 shadow-soft
+      hover:bg-primary-dark hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-white px-6 py-3 text-ink
+      hover:border-primary/40 hover:-translate-y-0.5 active:translate-y-0;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-white p-6 shadow-soft
+      transition-all duration-300;
+  }
+  .card-hover:hover {
+    @apply -translate-y-1 shadow-lift;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-primary-soft
+      px-3 py-1.5 text-sm font-semibold text-primary-dark;
+  }
+}
+
+/* --- Scroll reveal (fade + slide-up) --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
