@@ -12,11 +12,7 @@ import { MessageCircle } from 'lucide-react'
 //    { chips: [...], active: idx }    -> fila de opciones (una marcada)
 //    { note: '…' }                    -> separador centrado (p. ej. "3 días después")
 // ===========================================================================
-export default function StaticChat({
-  clinica,
-  status = 'responde en segundos',
-  messages = [],
-}) {
+export default function StaticChat({ title, status, messages = [] }) {
   return (
     <div
       aria-hidden="true"
@@ -28,7 +24,7 @@ export default function StaticChat({
           <MessageCircle className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold leading-tight">Asistente de {clinica}</p>
+          <p className="truncate text-sm font-bold leading-tight">{title}</p>
           <p className="flex items-center gap-1.5 text-xs text-on-primary/80">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-300" />
             {status}

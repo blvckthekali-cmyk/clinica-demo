@@ -1,10 +1,12 @@
 import { CalendarCheck, ArrowDown, Star, Users, Zap } from 'lucide-react'
 import { useChatWidget } from '../lib/chat-widget.jsx'
+import { useLang } from '../lib/i18n.jsx'
 import ChatMockup from './ChatMockup.jsx'
 import Reveal from './Reveal.jsx'
 
-export default function Hero({ clinica, kicker, titular }) {
+export default function Hero() {
   const { openChat } = useChatWidget()
+  const { t } = useLang()
 
   return (
     <section id="top" className="relative overflow-hidden">
@@ -19,28 +21,25 @@ export default function Hero({ clinica, kicker, titular }) {
         {/* Columna de texto */}
         <div>
           <Reveal>
-            <span className="chip">{kicker}</span>
+            <span className="chip">{t.kicker}</span>
           </Reveal>
           <Reveal delay={80}>
             <h1 className="mt-5 text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-[3.4rem]">
-              {titular}
+              {t.titular}
             </h1>
           </Reveal>
           <Reveal delay={160}>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
-              Pide tu cita en menos de un minuto, sin llamadas ni esperas. Te respondemos al
-              instante.
-            </p>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">{t.hero.subtitle}</p>
           </Reveal>
 
           <Reveal delay={240}>
             <div className="mt-8 flex flex-wrap gap-3">
               <button type="button" onClick={openChat} className="btn-primary text-base">
                 <CalendarCheck className="h-5 w-5" strokeWidth={2.2} />
-                Pedir cita ahora
+                {t.hero.ctaPrimary}
               </button>
               <a href="#servicios" className="btn-secondary text-base">
-                Ver servicios
+                {t.hero.ctaSecondary}
                 <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
               </a>
             </div>
@@ -50,13 +49,13 @@ export default function Hero({ clinica, kicker, titular }) {
           <Reveal delay={320}>
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
               <span className="inline-flex items-center gap-2">
-                <Star className="h-4 w-4 fill-accent text-accent" /> 4,9 <span className="sr-only">de 5</span>
+                <Star className="h-4 w-4 fill-accent text-accent" /> {t.hero.rating}
               </span>
               <span className="inline-flex items-center gap-2">
-                <Users className="h-4 w-4 text-primary" /> +1.200 pacientes
+                <Users className="h-4 w-4 text-primary" /> {t.hero.patients}
               </span>
               <span className="inline-flex items-center gap-2">
-                <Zap className="h-4 w-4 text-primary" /> Respuesta en segundos
+                <Zap className="h-4 w-4 text-primary" /> {t.hero.speed}
               </span>
             </div>
           </Reveal>
@@ -64,7 +63,7 @@ export default function Hero({ clinica, kicker, titular }) {
 
         {/* Columna del mockup */}
         <Reveal delay={200} className="lg:pl-6">
-          <ChatMockup clinica={clinica} />
+          <ChatMockup />
         </Reveal>
       </div>
     </section>

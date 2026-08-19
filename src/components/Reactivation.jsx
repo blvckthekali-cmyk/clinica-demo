@@ -1,19 +1,20 @@
 import { MessageCircleReply } from 'lucide-react'
+import { useLang } from '../lib/i18n.jsx'
+import { fmt } from '../lib/translations.js'
 import StaticChat from './StaticChat.jsx'
 import Reveal from './Reveal.jsx'
 
 // Hilo corto (decorativo) de recuperación: un paciente preguntó y no reservó,
 // y le escribimos para encontrarle un hueco. Ventaja para el paciente, en clave
 // de clínica (sin nada de agencia).
-export default function Reactivation({ clinica, reactivacion = 'un tratamiento' }) {
+export default function Reactivation() {
+  const { t, clinica } = useLang()
+
   const messages = [
-    { note: '3 días después de tu consulta' },
-    {
-      from: 'bot',
-      text: `Hola María 👋 Vi que preguntaste por ${reactivacion} y no llegamos a agendar. ¿Te busco un hueco esta semana?`,
-    },
-    { from: 'user', text: 'Sí, ¿el jueves?' },
-    { from: 'bot', text: '✅ Hecho: jueves a las 10:00. ¡Te espero! 💚' },
+    { note: t.react.note },
+    { from: 'bot', text: fmt(t.react.m1, { servicio: t.reactivacion }) },
+    { from: 'user', text: t.react.m2 },
+    { from: 'bot', text: t.react.m3 },
   ]
 
   return (
@@ -22,21 +23,19 @@ export default function Reactivation({ clinica, reactivacion = 'un tratamiento' 
         <Reveal>
           <span className="chip">
             <MessageCircleReply className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-            No te quedas sin tu cita
+            {t.react.chip}
           </span>
-          <h2 className="mt-5 text-3xl font-semibold sm:text-4xl">
-            ¿Preguntaste y no reservaste? Te escribimos.
-          </h2>
-          <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">
-            Si nos consultas y no llegas a agendar, te recordamos que sigues teniendo hueco y te
-            ayudamos a encontrar el día que mejor te venga. Sin llamadas y sin que tengas que
-            acordarte tú.
-          </p>
+          <h2 className="mt-5 text-3xl font-semibold sm:text-4xl">{t.react.title}</h2>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">{t.react.subtitle}</p>
         </Reveal>
 
         <Reveal delay={160} className="lg:pl-6">
           <div className="mx-auto w-full max-w-sm">
-            <StaticChat clinica={clinica} status="te escribimos nosotros" messages={messages} />
+            <StaticChat
+              title={fmt(t.chat.assistant, { clinica })}
+              status={t.react.status}
+              messages={messages}
+            />
           </div>
         </Reveal>
       </div>

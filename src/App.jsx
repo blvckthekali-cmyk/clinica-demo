@@ -1,4 +1,5 @@
 import { ChatWidgetProvider } from './lib/chat-widget.jsx'
+import { useSmoothScroll } from './lib/smooth-scroll.js'
 import DemoBanner from './components/DemoBanner.jsx'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
@@ -11,29 +12,30 @@ import ChatSection from './components/ChatSection.jsx'
 import Footer from './components/Footer.jsx'
 import ChatBubble from './components/ChatBubble.jsx'
 
-export default function App({ config }) {
-  const { clinica, inicial, ciudad, kicker, titular, servicios, chatServicios, reactivacion } =
-    config
+// El idioma y la personalización llegan por contexto (LanguageProvider en
+// main.jsx); cada componente lee lo que necesita con useLang().
+export default function App() {
+  useSmoothScroll()
 
   return (
     <ChatWidgetProvider>
-      <DemoBanner clinica={clinica} />
-      <Header clinica={clinica} inicial={inicial} />
+      <DemoBanner />
+      <Header />
 
       <main>
-        <Hero clinica={clinica} kicker={kicker} titular={titular} />
+        <Hero />
         <AdvantagesStrip />
-        <Services servicios={servicios} />
-        <WhyUs ciudad={ciudad} />
-        <Reactivation clinica={clinica} reactivacion={reactivacion} />
-        <About clinica={clinica} />
-        <ChatSection clinica={clinica} ciudad={ciudad} chatServicios={chatServicios} />
+        <Services />
+        <WhyUs />
+        <Reactivation />
+        <About />
+        <ChatSection />
       </main>
 
-      <Footer clinica={clinica} ciudad={ciudad} inicial={inicial} />
+      <Footer />
 
       {/* Burbuja flotante del chat (comparte estado con los botones "Pedir cita") */}
-      <ChatBubble clinica={clinica} ciudad={ciudad} chatServicios={chatServicios} />
+      <ChatBubble />
     </ChatWidgetProvider>
   )
 }

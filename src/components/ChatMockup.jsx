@@ -1,16 +1,20 @@
+import { useLang } from '../lib/i18n.jsx'
+import { fmt } from '../lib/translations.js'
 import StaticChat from './StaticChat.jsx'
 
 // Mockup del hero: conversación ESTÁTICA y decorativa (no funcional). El chat
 // que agenda de verdad es DemoChat, en la sección "Pídenos cita ahora" y en la
 // burbuja flotante. Aquí solo ilustramos, sin fotos de stock: halo + StaticChat.
-export default function ChatMockup({ clinica }) {
+export default function ChatMockup() {
+  const { t, clinica } = useLang()
+
   const messages = [
-    { from: 'bot', text: '¡Hola! 👋 ¿Qué día te viene mejor para tu cita?' },
-    { chips: ['Mañana', 'Esta semana', 'La próxima'], active: 1 },
-    { from: 'bot', text: 'Perfecto, tengo estos huecos 👇' },
-    { chips: ['Jue · 10:00', 'Jue · 17:30', 'Vie · 12:00'], active: 0 },
-    { from: 'user', text: 'Jue · 10:00' },
-    { from: 'bot', text: '✅ ¡Listo! Te espero el jueves a las 10:00 💚' },
+    { from: 'bot', text: t.mockup.m1 },
+    { chips: t.chat.days, active: 1 },
+    { from: 'bot', text: t.mockup.m2 },
+    { chips: t.chat.slots, active: 0 },
+    { from: 'user', text: t.chat.slots[0] },
+    { from: 'bot', text: t.mockup.m3 },
   ]
 
   return (
@@ -25,7 +29,7 @@ export default function ChatMockup({ clinica }) {
         className="absolute -right-4 -top-4 -z-10 h-24 w-24 rounded-full bg-accent/20 blur-xl"
       />
 
-      <StaticChat clinica={clinica} messages={messages} />
+      <StaticChat title={fmt(t.chat.assistant, { clinica })} status={t.chat.status} messages={messages} />
     </div>
   )
 }

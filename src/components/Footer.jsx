@@ -1,6 +1,9 @@
 import { MapPin, Clock, Phone } from 'lucide-react'
+import { useLang } from '../lib/i18n.jsx'
 
-export default function Footer({ clinica, ciudad, inicial }) {
+export default function Footer() {
+  const { t, clinica, inicial } = useLang()
+
   return (
     <footer className="border-t border-line bg-white">
       <div className="container-page py-14">
@@ -12,21 +15,19 @@ export default function Footer({ clinica, ciudad, inicial }) {
               </span>
               <span className="text-lg font-bold tracking-tight">{clinica}</span>
             </a>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-              Cuidamos de ti con un equipo profesional y un trato cercano.
-            </p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{t.footer.tagline}</p>
           </div>
 
-          <FooterCol icon={MapPin} title="Dónde estamos">
-            C/ Ejemplo 12, {ciudad}
+          <FooterCol icon={MapPin} title={t.footer.dondeTitle}>
+            {t.footer.dondeBody}
           </FooterCol>
-          <FooterCol icon={Clock} title="Horario">
-            Lunes a sábado
+          <FooterCol icon={Clock} title={t.footer.horarioTitle}>
+            {t.footer.horarioLine}
             <br />
-            9:00 – 20:00
+            {t.footer.horarioHours}
           </FooterCol>
-          <FooterCol icon={Phone} title="Contacto">
-            Pide tu cita desde el chat, a cualquier hora.
+          <FooterCol icon={Phone} title={t.footer.contactoTitle}>
+            {t.footer.contactoBody}
           </FooterCol>
         </div>
 
@@ -34,7 +35,7 @@ export default function Footer({ clinica, ciudad, inicial }) {
           <p>
             © {new Date().getFullYear()} {clinica}
           </p>
-          <p className="text-xs text-muted/80">Plantilla de demostración.</p>
+          <p className="text-xs text-muted/80">{t.footer.demoNote}</p>
         </div>
       </div>
     </footer>

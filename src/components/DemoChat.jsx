@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Send, MessageCircle, Check } from 'lucide-react'
+import { useLang } from '../lib/i18n.jsx'
+import { fmt } from '../lib/translations.js'
 
 // ===========================================================================
 //  DemoChat — chat de demostración, funcional y AISLADO.
@@ -7,6 +9,7 @@ import { Send, MessageCircle, Check } from 'lucide-react'
 //  Basado en botones (sin backend, sin IA libre) para que NUNCA se rompa
 //  delante de un cliente. Reproduce el mismo flujo que el bot de Typebot:
 //    saludo → pedir cita → servicio → día → hueco → nombre → confirmación.
+//  Todo el texto sale de translations.js (ES/EN/CA). Se remonta con key={lang}.
 //
 //  === PARA CAMBIAR EL CHAT PROPIO POR TYPEBOT (más adelante) ===
 //  1. Borra <DemoChat /> de aquí (y de App.jsx).
@@ -19,20 +22,15 @@ import { Send, MessageCircle, Check } from 'lucide-react'
 //  ==============================================================
 // ===========================================================================
 
-const DAYS = ['Mañana', 'Esta semana', 'La próxima']
-const SLOTS = ['Jue · 10:00', 'Jue · 17:30', 'Vie · 12:00']
+export default function DemoChat({ variant = 'inline' }) {
+  const { t, clinica, ciudad } = useLang()
+  const c = t.chat
+  const chatServicios = t.chatServicios
 
-export default function DemoChat({
-  clinica = 'la clínica',
-  ciudad = 'tu ciudad',
-  chatServicios = [],
-  variant = 'inline', // 'inline' | 'popup'
-}) {
   const [messages, setMessages] = useState([])
   const [step, setStep] = useState('greeting') // greeting|servicio|dia|hueco|nombre|done|info
   const [typing, setTyping] = useState(false)
   const [draft, setDraft] = useState('')
-  const [servicio, setServicio] = useState('')
   const [hueco, setHueco] = useState('')
 
   const idRef = useRef(0)
@@ -58,16 +56,16 @@ export default function DemoChat({
   // local por montaje + un guard idempotente para no duplicar ni perder el saludo.
   useEffect(() => {
     setTyping(true)
-    const greeting = `¡Hola! 👋 Soy el asistente de ${clinica}. ¿En qué te puedo ayudar?`
-    const t = setTimeout(() => {
+    const greeting = fmt(c.greeting, { clinica })
+    const tmo = setTimeout(() => {
       setTyping(false)
       setMessages((prev) =>
         prev.length ? prev : [{ id: nextId(), from: 'bot', text: greeting }],
       )
       setStep('greeting')
     }, 500)
-    return () => clearTimeout(t)
-  }, [clinica])
+    return () => clearTimeout(tmo)
+  }, [c.greeting, clinica])
 
   // Limpia cualquier "escribiendo…" pendiente al desmontar (p. ej. cerrar el popup).
   useEffect(() => () => clearTimeout(timerRef.current), [])
@@ -80,25 +78,24 @@ export default function DemoChat({
 
   // --- Acciones del flujo ---
   const handlePedirCita = () => {
-    userSay('Pedir cita')
-    botSay('Genial 🙌 ¿Qué te interesa?', 'servicio')
+    userSay(c.btnPedir)
+    botSay(c.askServicio, 'servicio')
   }
 
   const handleServicio = (s) => {
     userSay(s)
-    setServicio(s)
-    botSay('Perfecto. ¿Qué día te viene mejor?', 'dia')
+    botSay(c.askDia, 'dia')
   }
 
   const handleDia = (d) => {
     userSay(d)
-    botSay('Tengo estos huecos disponibles 👇', 'hueco')
+    botSay(c.askHueco, 'hueco')
   }
 
   const handleHueco = (h) => {
     userSay(h)
     setHueco(h)
-    botSay('¡Buena elección! ¿A qué nombre la pongo?', 'nombre')
+    botSay(c.askNombre, 'nombre')
   }
 
   const handleNombre = (e) => {
@@ -107,32 +104,24 @@ export default function DemoChat({
     if (!nombre) return
     userSay(nombre)
     setDraft('')
-    botSay(
-      `✅ ¡Listo, ${nombre}! Tu cita queda el ${hueco}. Te enviaré un recordatorio el día antes 💚`,
-      'done',
-      1000,
-    )
+    botSay(fmt(c.confirm, { nombre, hueco }), 'done', 1000)
   }
 
   const handleVerServicios = () => {
-    userSay('Ver servicios')
-    const lista = chatServicios.map((s) => `• ${s}`).join('\n')
-    botSay(`Estos son algunos de nuestros servicios:\n${lista}\n\n¿Quieres pedir cita?`, 'info')
+    userSay(c.btnServicios)
+    const list = chatServicios.map((s) => `• ${s}`).join('\n')
+    botSay(fmt(c.serviciosIntro, { list }), 'info')
   }
 
   const handleDonde = () => {
-    userSay('Dónde estamos')
-    botSay(
-      `Estamos en C/ Ejemplo 12, ${ciudad} — con horario amplio de lunes a sábado. ¿Te reservo una cita?`,
-      'info',
-    )
+    userSay(c.btnDonde)
+    botSay(fmt(c.donde, { ciudad }), 'info')
   }
 
   const handleReset = () => {
-    setServicio('')
     setHueco('')
-    userSay('Pedir otra cita')
-    botSay('¡Claro! ¿Qué te interesa?', 'servicio')
+    userSay(c.otra)
+    botSay(c.otraBot, 'servicio')
   }
 
   // --- Barra de respuestas rápidas según el paso ---
@@ -154,9 +143,9 @@ export default function DemoChat({
       case 'greeting':
         return (
           <>
-            <QuickBtn onClick={handlePedirCita}>Pedir cita</QuickBtn>
-            <QuickBtn onClick={handleVerServicios}>Ver servicios</QuickBtn>
-            <QuickBtn onClick={handleDonde}>Dónde estamos</QuickBtn>
+            <QuickBtn onClick={handlePedirCita}>{c.btnPedir}</QuickBtn>
+            <QuickBtn onClick={handleVerServicios}>{c.btnServicios}</QuickBtn>
+            <QuickBtn onClick={handleDonde}>{c.btnDonde}</QuickBtn>
           </>
         )
       case 'servicio':
@@ -166,13 +155,13 @@ export default function DemoChat({
           </QuickBtn>
         ))
       case 'dia':
-        return DAYS.map((d) => (
+        return c.days.map((d) => (
           <QuickBtn key={d} onClick={() => handleDia(d)}>
             {d}
           </QuickBtn>
         ))
       case 'hueco':
-        return SLOTS.map((h) => (
+        return c.slots.map((h) => (
           <QuickBtn key={h} onClick={() => handleHueco(h)}>
             {h}
           </QuickBtn>
@@ -180,12 +169,12 @@ export default function DemoChat({
       case 'info':
         return (
           <>
-            <QuickBtn onClick={handlePedirCita}>Pedir cita</QuickBtn>
-            <QuickBtn onClick={handleDonde}>Dónde estamos</QuickBtn>
+            <QuickBtn onClick={handlePedirCita}>{c.btnPedir}</QuickBtn>
+            <QuickBtn onClick={handleDonde}>{c.btnDonde}</QuickBtn>
           </>
         )
       case 'done':
-        return <QuickBtn onClick={handleReset}>Pedir otra cita</QuickBtn>
+        return <QuickBtn onClick={handleReset}>{c.otra}</QuickBtn>
       default:
         return null
     }
@@ -205,16 +194,20 @@ export default function DemoChat({
           <MessageCircle className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold leading-tight">Asistente de {clinica}</p>
+          <p className="truncate text-sm font-bold leading-tight">{fmt(c.assistant, { clinica })}</p>
           <p className="flex items-center gap-1.5 text-xs text-on-primary/80">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-300" />
-            En línea · responde en segundos
+            {c.statusInline}
           </p>
         </div>
       </div>
 
-      {/* Mensajes */}
-      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-primary-tint/60 px-4 py-4">
+      {/* Mensajes (data-lenis-prevent: la rueda scrollea aquí, no la página) */}
+      <div
+        ref={scrollRef}
+        data-lenis-prevent
+        className="flex-1 space-y-3 overflow-y-auto bg-primary-tint/60 px-4 py-4"
+      >
         {messages.map((m) =>
           m.from === 'bot' ? (
             <div key={m.id} className="flex flex-col items-start">
@@ -222,7 +215,7 @@ export default function DemoChat({
                 {m.text}
               </div>
               <span className="mt-1 flex items-center gap-1 pl-1 text-[11px] text-muted">
-                <Check className="h-3 w-3 text-primary" strokeWidth={3} /> respondido al instante
+                <Check className="h-3 w-3 text-primary" strokeWidth={3} /> {c.answered}
               </span>
             </div>
           ) : (
@@ -251,14 +244,14 @@ export default function DemoChat({
               autoFocus
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Escribe tu nombre…"
-              aria-label="Tu nombre"
+              placeholder={c.placeholder}
+              aria-label={c.nameAria}
               className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2.5 text-sm
                 outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
             />
             <button
               type="submit"
-              aria-label="Enviar"
+              aria-label={c.sendAria}
               className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-on-primary
                 transition-colors hover:bg-primary-dark disabled:opacity-40"
               disabled={!draft.trim()}

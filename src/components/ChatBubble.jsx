@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { MessageCircle, X } from 'lucide-react'
 import { useChatWidget } from '../lib/chat-widget.jsx'
+import { useLang } from '../lib/i18n.jsx'
 import DemoChat from './DemoChat.jsx'
 
 // Burbuja flotante abajo a la derecha + panel emergente. Comparte estado con
 // los botones "Pedir cita" a través de useChatWidget().
-export default function ChatBubble({ clinica, ciudad, chatServicios }) {
+export default function ChatBubble() {
   const { open, toggleChat, closeChat } = useChatWidget()
+  const { t, clinica, lang } = useLang()
 
   // Cerrar con Escape
   useEffect(() => {
@@ -26,25 +28,18 @@ export default function ChatBubble({ clinica, ciudad, chatServicios }) {
             : 'pointer-events-none translate-y-4 scale-95 opacity-0'
         }`}
         role="dialog"
-        aria-label={`Chat de ${clinica}`}
+        aria-label={`${t.contact.title} · ${clinica}`}
         aria-hidden={!open}
       >
         {/* Montamos el chat solo cuando se ha abierto alguna vez (mejor rendimiento) */}
-        {open && (
-          <DemoChat
-            clinica={clinica}
-            ciudad={ciudad}
-            chatServicios={chatServicios}
-            variant="popup"
-          />
-        )}
+        {open && <DemoChat key={lang} variant="popup" />}
       </div>
 
       {/* Botón flotante */}
       <button
         type="button"
         onClick={toggleChat}
-        aria-label={open ? 'Cerrar chat' : 'Abrir chat para pedir cita'}
+        aria-label={open ? t.chat.closeAria : t.chat.openAria}
         aria-expanded={open}
         className="fixed bottom-5 right-4 z-50 grid h-14 w-14 place-items-center rounded-full
           bg-primary text-on-primary shadow-bubble transition-all duration-300
